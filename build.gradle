@@ -1,7 +1,10 @@
+import com.bmuschko.gradle.docker.tasks.image.*
+
 plugins {
     id 'io.jmix' version '1.2.0'
     id 'org.jetbrains.kotlin.jvm' version '1.5.10'
     id 'java'
+    id 'com.bmuschko.docker-spring-boot-application' version '7.3.0'
 }
 
 apply plugin: 'org.springframework.boot'
@@ -54,3 +57,48 @@ dependencies {
 test {
     useJUnitPlatform()
 }
+
+
+docker {
+    if (project.findProperty('docker.remote.url')) {
+        url = project.findProperty('docker.remote.url')
+    }
+
+    springBootApplication {
+        baseImage = 'openjdk:17-jdk-slim'
+        ports = [8080]
+
+        def hubUrl = 'pk-sp-git1.pk.borets.gc:8123'
+        images = ["$hubUrl/borets/$jmix.projectId:latest",
+                  "$hubUrl/borets/$jmix.projectId:$version"]
+//        jvmArgs = ['-Dspring.profiles.active=production', '-Xmx2048m']
+        jvmArgs = ['-Djavax.net.ssl.trustStore=/app/keystore/borets-root.p12',
+                   '-Djavax.net.ssl.trustStorePassword=XGN3s&qHa38J']
+
+        dockerSyncBuildContext.doLast {
+            copy {
+                from 'etc/keystore'
+                into 'build/docker/keystore'
+            }
+        }
+        dockerCreateDockerfile {
+            List<Dockerfile.Instruction> originalInstructions = new ArrayList(instructions.get())
+            def indexOf = originalInstructions.findIndexOf { it.keyword == Dockerfile.EntryPointInstruction.KEYWORD }
+
+            originalInstructions.add(indexOf,
+                    new Dockerfile.CopyFileInstruction(new Dockerfile.CopyFile('keystore', 'keystore/')))
+            originalInstructions.add(++indexOf,
+                    new Dockerfile.EnvironmentVariableInstruction('GATES_CLIENT_SECRET', System.getenv('GATES_CLIENT_SECRET')))
+
+            instructions.set(originalInstructions)
+        }
+    }
+
+    registryCredentials {
+        username = project.findProperty('docker.username')
+        password = project.findProperty('docker.password')
+        email = project.findProperty('docker.email')
+    }
+}
+
+
