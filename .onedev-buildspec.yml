@@ -1,0 +1,39 @@
+version: 16
+jobs:
+- name: Build and Publish Docker
+  jobExecutor: Borets-Executor-1
+  steps:
+  - !CheckoutStep
+    name: Checkout source code
+    cloneCredential: !DefaultCredential {}
+    withLfs: false
+    withSubmodules: false
+    condition: ALL_PREVIOUS_STEPS_WERE_SUCCESSFUL
+  - !CommandStep
+    name: Build
+    runInContainer: true
+    image: pk-sp-git1.pk.borets.gc:8124/openjdk:17-jdk-slim
+    interpreter: !DefaultInterpreter
+      commands:
+      - chmod a+x ./gradlew
+      - ''
+      - ./gradlew clean dockerBuildImage
+    useTTY: true
+    condition: ALL_PREVIOUS_STEPS_WERE_SUCCESSFUL
+  retryCondition: never
+  maxRetries: 3
+  retryDelay: 30
+  cpuRequirement: 250
+  memoryRequirement: 256
+  caches:
+  - key: gradle-wrapper
+    path: /root/.gradle/wrapper
+  - key: maven-local-repo
+    path: /root/.m2/repository
+  - key: gradle-local-repo
+    path: /root/.gradle/caches/modules-2/files-2.1
+  timeout: 3600
+  postBuildActions:
+  - !SendNotificationAction
+    condition: always
+    receivers: user(sergeev_ms) and user(baranov_sv)
