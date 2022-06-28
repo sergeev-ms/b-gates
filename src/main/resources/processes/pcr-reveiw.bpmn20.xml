@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.flowable.org/processdef">
+  <process id="pcr-reveiw" name="Pcr-reveiw" isExecutable="true">
+    <startEvent id="startEvent1">
+      <outgoing>Flow_06fh08m</outgoing>
+    </startEvent>
+    <endEvent id="Event_1nf4aoi">
+      <incoming>Flow_06fh08m</incoming>
+    </endEvent>
+    <sequenceFlow id="Flow_06fh08m" sourceRef="startEvent1" targetRef="Event_1nf4aoi" />
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_process">
+    <bpmndi:BPMNPlane id="BPMNPlane_process" bpmnElement="pcr-reveiw">
+      <bpmndi:BPMNEdge id="Flow_06fh08m_di" bpmnElement="Flow_06fh08m">
+        <omgdi:waypoint x="180" y="165" />
+        <omgdi:waypoint x="442" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_startEvent1" bpmnElement="startEvent1">
+        <omgdc:Bounds x="150" y="150" width="30" height="30" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1nf4aoi_di" bpmnElement="Event_1nf4aoi">
+        <omgdc:Bounds x="442" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

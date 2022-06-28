@@ -23,6 +23,17 @@
             <item id="pn_PartOther.browse"/>
         </menu>
     </menu>
+    <menu id="bpm">
+        <item screen="bpm_StartProcessScreen"/>
+        <item screen="bpm_MyTasks.browse"/>
+        <item screen="bpm_BpmnModelerScreen"/>
+        <item screen="bpm_ProcessDefinition.browse"/>
+        <item screen="bpm_ProcessInstance.browse"/>
+        <item screen="bpm_UserGroup.browse"/>
+        <item screen="bpm_AllTasks.browse"/>
+        <item screen="bpm_DmnDecisionTableBrowse"/>
+        <item screen="bpm_DecisionTableModelerScreen"/>
+    </menu>
     <menu id="administration">
         <item screen="gates_User.browse" caption="msg://com.borets.gates.screen.user/UserBrowse.caption"/>
         <item id="sec_ResourceRoleModel.browse" caption="msg://io.jmix.securityui/menu.sec_ResourceRoleModel.browse"/>
