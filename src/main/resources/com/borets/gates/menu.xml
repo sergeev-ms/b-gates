@@ -1,9 +1,36 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <menu-config xmlns="http://jmix.io/schema/ui/menu">
-
-    <menu id="application" caption="msg://com.borets.gates/menu.application" insertBefore="administration">
+    <menu id="application" caption="msg://com.borets.gates/menu.application">
+        <item screen="gates_ProductChangeRequest.browse"
+              caption="msg://com.borets.gates.screen.productchangerequest/productChangeRequestBrowse.menu"/>
+        <item screen="gates_Division.browse" caption="msg://com.borets.gates.screen.division/divisionBrowse.menu"/>
+        <menu id="pna">
+            <item id="pn_Part.browse"/>
+            <item id="pn_PartDrive.browse"/>
+            <item id="pn_PartPump.browse"/>
+            <item id="pn_PartMotor.browse"/>
+            <item id="pn_PartMotorSeal.browse"/>
+            <item id="pn_PartGC.browse"/>
+            <item id="pn_PartGH.browse"/>
+            <item id="pn_PartGS.browse"/>
+            <item id="pn_PartMLE.browse"/>
+            <item id="pn_PartSensor.browse"/>
+            <item id="pn_PartCable.browse"/>
+            <item id="pn_PartBoltDischargeHead.browse"/>
+            <item id="pn_PartBoltIntake.browse"/>
+            <item id="pn_PartXFMR.browse"/>
+            <item id="pn_PartUMB.browse"/>
+            <item id="pn_PartOther.browse"/>
+        </menu>
+    </menu>
+    <menu id="administration">
         <item screen="gates_User.browse" caption="msg://com.borets.gates.screen.user/UserBrowse.caption"/>
+        <item id="sec_ResourceRoleModel.browse" caption="msg://io.jmix.securityui/menu.sec_ResourceRoleModel.browse"/>
+        <item id="sec_RowLevelRoleModel.browse" caption="msg://io.jmix.securityui/menu.sec_RowLevelRoleModel.browse"/>
+        <item id="userSessions.browse"/>
+        <item id="ui_JmxConsoleScreen"/>
+        <item id="entityLog.browse"/>
+        <item id="entityInspector.browse"/>
         <item screen="themeSettingsScreen" caption="msg://io.jmix.ui.app.themesettings/themeSettings.caption"/>
     </menu>
-
 </menu-config>

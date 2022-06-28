@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://jmix.io/schema/ui/window"
+        xmlns:c="http://jmix.io/schema/ui/jpql-condition"
+        caption="msg://productChangeRequestBrowse.caption"
+        focusComponent="productChangeRequestsTable">
+    <data readOnly="true">
+        <collection id="productChangeRequestsDc"
+                    class="com.borets.gates.entity.ProductChangeRequest">
+            <fetchPlan extends="_base">
+                <property name="author" fetchPlan="_instance_name"/>
+                <property name="part" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="productChangeRequestsDl">
+                <query>
+                    <![CDATA[select e from gates_ProductChangeRequest e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <screenSettings id="settingsFacet" auto="true"/>
+    </facets>
+    <actions>
+        <action id="lookupSelectAction"
+                caption="msg:///actions.Select"
+                icon="LOOKUP_OK"
+                primary="true"
+                shortcut="${COMMIT_SHORTCUT}"/>
+        <action id="lookupCancelAction"
+                caption="msg:///actions.Cancel"
+                icon="LOOKUP_CANCEL"/>
+    </actions>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="productChangeRequestsTable" spacing="true">
+        <filter id="filter"
+                dataLoader="productChangeRequestsDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="productChangeRequestsTable"
+                    width="100%"
+                    dataContainer="productChangeRequestsDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="remove" type="remove"/>
+            </actions>
+            <columns>
+                <column id="number"/>
+                <column id="author"/>
+                <column id="changeNature"/>
+                <column id="title"/>
+                <column id="description"/>
+                <column id="part"/>
+                <column id="impact"/>
+                <column id="futureImpact"/>
+                <column id="changeAppliedTo"/>
+            </columns>
+            <simplePagination/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="productChangeRequestsTable.create"/>
+                <button id="editBtn" action="productChangeRequestsTable.edit"/>
+                <button id="removeBtn" action="productChangeRequestsTable.remove"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

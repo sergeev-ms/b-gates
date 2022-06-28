@@ -10,7 +10,7 @@ plugins {
 apply plugin: 'org.springframework.boot'
 
 jmix {
-    bomVersion = '1.2.2'
+    bomVersion = '1.2.4'
     projectId = 'gates'
 }
 
@@ -51,6 +51,7 @@ dependencies {
     implementation 'io.jmix.sessions:jmix-sessions-starter'
     implementation 'io.jmix.audit:jmix-audit-starter' //looks like not necessary
     implementation 'io.jmix.audit:jmix-audit-ui-starter'
+    implementation("com.borets.addons:part-numbers-addon-starter:0.3.0-SNAPSHOT")
 }
 
 test {

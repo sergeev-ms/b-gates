@@ -12,14 +12,13 @@ import io.jmix.security.authentication.JmixUserDetails
 import org.springframework.security.core.GrantedAuthority
 import java.util.*
 import javax.persistence.*
-import javax.validation.constraints.Email
 
 @JmixEntity
 @Entity(name = "gates_User")
-@Table(
-    name = "GATES_USER",
-    indexes = [Index(name = "IDX_GATES_USER_ON_USERNAME", columnList = "USERNAME", unique = true)]
-)
+@Table(name = "GATES_USER", indexes = [
+    Index(name = "IDX_GATES_USER_ON_USERNAME", columnList = "USERNAME", unique = true),
+    Index(name = "IDX_USER_DIVISION_ID", columnList = "DIVISION_ID")
+])
 open class User : JmixOidcUserEntity(), JmixUserDetails, HasTimeZone {
 
     @Id
@@ -48,7 +47,7 @@ open class User : JmixOidcUserEntity(), JmixUserDetails, HasTimeZone {
     var lastName: String? = null
 
     @Column(name = "EMAIL")
-    private var email: @Email String? = null
+    private var email: String? = null
 
 
     @Column(name = "ACTIVE")
@@ -57,6 +56,10 @@ open class User : JmixOidcUserEntity(), JmixUserDetails, HasTimeZone {
     @Column(name = "TIME_ZONE_ID")
     @get:JvmName("getTimeZoneId_")
     var timeZoneId: String? = null;
+
+    @JoinColumn(name = "DIVISION_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    var division: Division? = null
 
     @Transient
     protected var userAuthorities: Collection<GrantedAuthority?>? = null

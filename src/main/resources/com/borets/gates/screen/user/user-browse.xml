@@ -5,7 +5,9 @@
     <data readOnly="true">
         <collection id="usersDc"
                     class="com.borets.gates.entity.User">
-            <fetchPlan extends="_base"/>
+            <fetchPlan extends="_base">
+                <property name="division" fetchPlan="_base"/>
+            </fetchPlan>
             <loader id="usersDl">
                 <query>
                     <![CDATA[select e from gates_User e order by e.username]]>
@@ -28,8 +30,7 @@
         <screenSettings auto="true"/>
         <presentations auto="true"/>
     </facets>
-    <dialogMode height="600"
-                width="800"/>
+    <dialogMode height="600" width="800"/>
     <layout spacing="true" expand="usersTable">
         <filter id="filter" dataLoader="usersDl">
             <properties include=".*"/>
@@ -53,6 +54,7 @@
                 <column id="firstName"/>
                 <column id="lastName"/>
                 <column id="email"/>
+                <column id="division"/>
                 <column id="timeZoneId"/>
                 <column id="active"/>
             </columns>

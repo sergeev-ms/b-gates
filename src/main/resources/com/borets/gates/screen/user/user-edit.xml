@@ -3,11 +3,17 @@
         caption="msg://UserEdit.caption"
         focusComponent="form">
     <data>
-        <instance id="userDc"
-                  class="com.borets.gates.entity.User">
-            <fetchPlan extends="_base"/>
+        <instance id="userDc" class="com.borets.gates.entity.User">
+            <fetchPlan extends="_base">
+                <property name="division" fetchPlan="_base"/>
+            </fetchPlan>
             <loader/>
         </instance>
+        <collection id="divisionOptionsDc" class="com.borets.gates.entity.Division">
+            <loader>
+                <query>select e from gates_Division e order by e.name</query>
+            </loader>
+        </collection>
     </data>
     <actions>
         <action id="windowCommitAndClose"
@@ -39,6 +45,7 @@
                 <textField id="firstNameField" property="firstName"/>
                 <textField id="lastNameField" property="lastName"/>
                 <textField id="emailField" property="email"/>
+                <entityComboBox property="division" optionsContainer="divisionOptionsDc"/>
                 <comboBox id="timeZoneField" property="timeZoneId"/>
                 <checkBox id="activeField" property="active"/>
             </column>

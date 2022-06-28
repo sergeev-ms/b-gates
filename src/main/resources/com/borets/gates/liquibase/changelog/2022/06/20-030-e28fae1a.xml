@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.5.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+    <changeSet id="1" author="gates">
+        <createTable tableName="PN_PART">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART"/>
+            </column>
+            <column name="DTYPE" type="VARCHAR(31)"/>
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CREATED_BY" type="VARCHAR(255)"/>
+            <column name="CREATED_DATE" type="DATETIME"/>
+            <column name="DELETED_BY" type="VARCHAR(255)"/>
+            <column name="DELETED_DATE" type="DATETIME"/>
+            <column name="LAST_MODIFIED_BY" type="VARCHAR(255)"/>
+            <column name="LAST_MODIFIED_DATE" type="DATETIME"/>
+            <column name="WT_PART_NUMBER" type="VARCHAR(255)"/>
+            <column name="NAME" type="VARCHAR(255)"/>
+            <column name="PART_TYPE" type="INT"/>
+            <column name="GENERATION" type="VARCHAR(255)"/>
+            <column name="SYSTEM_TYPE" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="2" author="gates">
+        <createTable tableName="PN_PART_BODH">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_BODH"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="3" author="gates">
+        <createTable tableName="PN_PART_CABLE">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_CABLE"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM2" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+            <column name="PARAM5" type="VARCHAR(255)"/>
+            <column name="PARAM7" type="VARCHAR(255)"/>
+            <column name="PARAM9" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="4" author="gates">
+        <createTable tableName="PN_PART_DRIVE">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_DRIVE"/>
+            </column>
+            <column name="PARAM2" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+            <column name="PARAM7" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="5" author="gates">
+        <createTable tableName="PN_PART_GC">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_GC"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM2" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+            <column name="PARAM6" type="VARCHAR(255)"/>
+            <column name="PARAM7" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="6" author="gates">
+        <createTable tableName="PN_PART_GH">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_GH"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM2" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+            <column name="PARAM5" type="VARCHAR(255)"/>
+            <column name="PARAM6" type="VARCHAR(255)"/>
+            <column name="PARAM10" type="VARCHAR(255)"/>
+            <column name="PARAM13" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="7" author="gates">
+        <createTable tableName="PN_PART_GS">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_GS"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM2" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+            <column name="PARAM6" type="VARCHAR(255)"/>
+            <column name="PARAM7" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="8" author="gates">
+        <createTable tableName="PN_PART_INTAKE">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_INTAKE"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+            <column name="PARAM6" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="9" author="gates">
+        <createTable tableName="PN_PART_MLE">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_MLE"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM2" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+            <column name="PARAM7" type="VARCHAR(255)"/>
+            <column name="PARAM10" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="10" author="gates">
+        <createTable tableName="PN_PART_MOTOR">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_MOTOR"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM2" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+            <column name="PARAM5" type="VARCHAR(255)"/>
+            <column name="PARAM7" type="VARCHAR(255)"/>
+            <column name="PARAM8" type="VARCHAR(255)"/>
+            <column name="PARAM9" type="VARCHAR(255)"/>
+            <column name="PARAM10" type="VARCHAR(255)"/>
+            <column name="PARAM11" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="11" author="gates">
+        <createTable tableName="PN_PART_MOTOR_SEAL">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_MOTOR_SEAL"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+            <column name="PARAM7" type="VARCHAR(255)"/>
+            <column name="PARAM8" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="12" author="gates">
+        <createTable tableName="PN_PART_OTHER">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_OTHER"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="13" author="gates">
+        <createTable tableName="PN_PART_PUMP">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_PUMP"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM2" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+            <column name="PARAM5" type="VARCHAR(255)"/>
+            <column name="PARAM6" type="VARCHAR(255)"/>
+            <column name="PARAM7" type="VARCHAR(255)"/>
+            <column name="PARAM8" type="VARCHAR(255)"/>
+            <column name="PARAM10" type="VARCHAR(255)"/>
+            <column name="PARAM11" type="VARCHAR(255)"/>
+            <column name="PARAM12" type="VARCHAR(255)"/>
+            <column name="PARAM13" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="14" author="gates">
+        <createTable tableName="PN_PART_SENSOR">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_SENSOR"/>
+            </column>
+            <column name="PARAM1" type="VARCHAR(255)"/>
+            <column name="PARAM4" type="VARCHAR(255)"/>
+            <column name="PARAM5" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="15" author="gates">
+        <createTable tableName="PN_PART_UMB">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_UMB"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="16" author="gates">
+        <createTable tableName="PN_PART_XFMR">
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PN_PART_XFMR"/>
+            </column>
+            <column name="PARAM2" type="VARCHAR(255)"/>
+            <column name="PARAM3" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="17" author="gates">
+        <addColumn tableName="GATES_PRODUCT_CHANGE_REQUEST">
+            <column name="PART_ID" type="UUID"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="18" author="gates">
+        <addForeignKeyConstraint baseColumnNames="PART_ID" baseTableName="GATES_PRODUCT_CHANGE_REQUEST"
+                                 constraintName="FK_GATESPRODUCTCHANGER_ON_PART" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="19" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_BODH"
+                                 constraintName="FK_PN_PART_BODH_ON_ID" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="20" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_CABLE"
+                                 constraintName="FK_PN_PART_CABLE_ON_ID" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="21" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_DRIVE"
+                                 constraintName="FK_PN_PART_DRIVE_ON_ID" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="22" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_GC" constraintName="FK_PN_PART_GC_ON_ID"
+                                 referencedColumnNames="ID" referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="23" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_GH" constraintName="FK_PN_PART_GH_ON_ID"
+                                 referencedColumnNames="ID" referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="24" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_GS" constraintName="FK_PN_PART_GS_ON_ID"
+                                 referencedColumnNames="ID" referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="25" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_INTAKE"
+                                 constraintName="FK_PN_PART_INTAKE_ON_ID" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="26" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_MLE" constraintName="FK_PN_PART_MLE_ON_ID"
+                                 referencedColumnNames="ID" referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="27" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_MOTOR"
+                                 constraintName="FK_PN_PART_MOTOR_ON_ID" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="28" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_MOTOR_SEAL"
+                                 constraintName="FK_PN_PART_MOTOR_SEAL_ON_ID" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="29" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_OTHER"
+                                 constraintName="FK_PN_PART_OTHER_ON_ID" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="30" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_PUMP"
+                                 constraintName="FK_PN_PART_PUMP_ON_ID" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="31" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_SENSOR"
+                                 constraintName="FK_PN_PART_SENSOR_ON_ID" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="32" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_UMB" constraintName="FK_PN_PART_UMB_ON_ID"
+                                 referencedColumnNames="ID" referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="33" author="gates">
+        <addForeignKeyConstraint baseColumnNames="ID" baseTableName="PN_PART_XFMR"
+                                 constraintName="FK_PN_PART_XFMR_ON_ID" referencedColumnNames="ID"
+                                 referencedTableName="PN_PART"/>
+    </changeSet>
+    <changeSet id="34" author="gates">
+        <dropIndex indexName="IDX_PRODUCTCHANGEREQUEST" tableName="GATES_PRODUCT_CHANGE_REQUEST"/>
+    </changeSet>
+    <changeSet id="35" author="gates">
+        <createIndex indexName="IDX_PRODUCTCHANGEREQUEST" tableName="GATES_PRODUCT_CHANGE_REQUEST" unique="false">
+            <column name="PART_ID"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
