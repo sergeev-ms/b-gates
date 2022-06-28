@@ -39,7 +39,8 @@ class ProductChangeRequestEdit : StandardEditor<ProductChangeRequest>() {
 
     @Subscribe("partTypeField")
     private fun onPartTypeFieldValueChange(event: HasValue.ValueChangeEvent<PartType>) {
-        editedEntity.part = null
+        if (event.isUserOriginated)
+            editedEntity.part = null
     }
 
 }
