@@ -1,4 +1,4 @@
-package com.borets.gates.bbpm
+package com.borets.gates.bpm
 
 import com.borets.gates.entity.User
 import com.google.gson.GsonBuilder
@@ -12,7 +12,6 @@ import io.jmix.core.security.CurrentAuthentication
 import io.jmix.ui.Dialogs
 import io.jmix.ui.Notifications
 import io.jmix.ui.UiComponents
-import io.jmix.ui.action.Action.ActionPerformedEvent
 import io.jmix.ui.action.BaseAction
 import io.jmix.ui.action.DialogAction
 import io.jmix.ui.app.inputdialog.DialogActions

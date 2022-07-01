@@ -2,8 +2,8 @@ package com.borets.gates.screen.productchangerequest
 
 import com.borets.addons.pna.entity.Part
 import com.borets.addons.pna.entity.PartType
-import com.borets.gates.bbpm.ProcFormContext
-import com.borets.gates.bbpm.StandardEditorWithProcActions
+import com.borets.gates.bpm.ProcFormContext
+import com.borets.gates.bpm.StandardEditorWithProcActions
 import io.jmix.ui.screen.*
 import com.borets.gates.entity.ProductChangeRequest
 import io.jmix.core.DataManager

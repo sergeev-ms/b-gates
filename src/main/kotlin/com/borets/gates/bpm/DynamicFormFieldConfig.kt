@@ -1,4 +1,4 @@
-package com.borets.gates.bbpm
+package com.borets.gates.bpm
 
 class DynamicFormFieldConfig {
     var caption: String? = null

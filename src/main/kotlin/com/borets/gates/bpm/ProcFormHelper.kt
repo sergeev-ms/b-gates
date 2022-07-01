@@ -1,4 +1,4 @@
-package com.borets.gates.bbpm
+package com.borets.gates.bpm
 
 import io.jmix.bpm.data.form.FormField
 import io.jmix.bpmui.screen.dynamicform.DynamicFormFieldComponentsFactory

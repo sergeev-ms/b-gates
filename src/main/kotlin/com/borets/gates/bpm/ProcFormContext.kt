@@ -1,4 +1,4 @@
-package com.borets.gates.bbpm
+package com.borets.gates.bpm
 
 @Target(AnnotationTarget.ANNOTATION_CLASS, AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.RUNTIME)
