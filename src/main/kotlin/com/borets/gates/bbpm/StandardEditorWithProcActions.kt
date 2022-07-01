@@ -72,7 +72,7 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
     }
 
     @Subscribe
-    fun afterInit(event: AfterInitEvent) {
+    fun afterInit(@Suppress("UNUSED_PARAMETER") event: AfterInitEvent) {
         annotationProcFormContext = javaClass.getAnnotation(ProcFormContext::class.java)
         if (processVariables.containsKey(annotationProcFormContext.processVariableEntityName)) {
             @Suppress("UNCHECKED_CAST")
@@ -90,7 +90,7 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
     }
 
     @Subscribe
-    fun afterShow(event: AfterShowEvent) {
+    fun afterShow(@Suppress("UNUSED_PARAMETER") event: AfterShowEvent) {
         activeInstanceData = if (processFormContext == null) {
             activeProcessInstanceData
         } else {
