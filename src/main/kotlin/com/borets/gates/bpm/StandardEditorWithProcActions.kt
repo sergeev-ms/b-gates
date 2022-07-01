@@ -57,7 +57,7 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
     private lateinit var buttonsContainer: ComponentContainer
     private lateinit var taskButtonsLayout: VBoxLayout
     private lateinit var processButtonsLayout: VBoxLayout
-    private var processDefinitionKey: String? = null
+    private lateinit var processDefinitionKey: String
     private var beforeProcessStartHandler: Consumer<StandardEditor<T>>? = null
 
 
@@ -82,9 +82,8 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
         require(component is ComponentContainer) { "The component is not ComponentContainer" }
         buttonsContainer = component
         processDefinitionKey = getProcessDefinitionKey()
-        if (processDefinitionKey != null) {
-            createProcessButtons(buttonsContainer)
-        }
+
+        createProcessButtons(buttonsContainer)
         createTaskButtons(buttonsContainer)
     }
 
@@ -106,10 +105,8 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
         return flowableEntitiesConverter.createProcessInstanceData(processInstance)
     }
 
-    protected fun getProcessDefinitionKey(): String? {
-        return if (annotationProcFormContext.processDefinitionKey.isNotEmpty())
-            annotationProcFormContext.processDefinitionKey
-        else null
+    protected fun getProcessDefinitionKey(): String {
+        return annotationProcFormContext.processDefinitionKey
     }
 
     protected fun createProcessButtons(container: ComponentContainer) {
@@ -312,7 +309,7 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
         }
         val taskData = flowableEntitiesConverter.createTaskData(processFormContext!!.task)
         dialogs.createInputDialog(this)
-            .withCaption(procFormHelper.getLocTaskName(taskData!!.taskDefinitionKey,processDefinitionKey))
+            .withCaption(procFormHelper.getLocTaskName(taskData!!.taskDefinitionKey, processDefinitionKey))
             .withActions(DialogActions.OK_CANCEL)
             .withParameters(*inputParameters)
             .withCloseListener {

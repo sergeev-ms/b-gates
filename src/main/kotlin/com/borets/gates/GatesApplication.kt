@@ -1,5 +1,6 @@
 package com.borets.gates
 
+import io.jmix.core.annotation.MessageSourceBasenames
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.SpringApplication
@@ -14,6 +15,7 @@ import org.springframework.core.env.Environment
 import javax.sql.DataSource
 
 @SpringBootApplication
+@MessageSourceBasenames("com/borets/gates/bpm_messages")
 open class GatesApplication {
 
     companion object {
