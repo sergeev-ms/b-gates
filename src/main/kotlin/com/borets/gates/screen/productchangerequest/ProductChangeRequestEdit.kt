@@ -2,6 +2,8 @@ package com.borets.gates.screen.productchangerequest
 
 import com.borets.addons.pna.entity.Part
 import com.borets.addons.pna.entity.PartType
+import com.borets.gates.bbpm.ProcFormContext
+import com.borets.gates.bbpm.StandardEditorWithProcActions
 import io.jmix.ui.screen.*
 import com.borets.gates.entity.ProductChangeRequest
 import io.jmix.core.DataManager
@@ -10,10 +12,11 @@ import io.jmix.ui.component.HasValue
 import io.jmix.ui.component.Label
 import org.springframework.beans.factory.annotation.Autowired
 
+@ProcFormContext(processDefinitionKey = "pcr-review", processVariableEntityName = "pcr")
 @UiController("gates_ProductChangeRequest.edit")
 @UiDescriptor("product-change-request-edit.xml")
 @EditedEntityContainer("productChangeRequestDc")
-class ProductChangeRequestEdit : StandardEditor<ProductChangeRequest>() {
+class ProductChangeRequestEdit : StandardEditorWithProcActions<ProductChangeRequest>() {
     @Autowired
     private lateinit var dataManager: DataManager
 
