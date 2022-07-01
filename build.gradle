@@ -50,7 +50,7 @@ dependencies {
     implementation 'io.jmix.sessions:jmix-sessions-starter'
     implementation 'io.jmix.audit:jmix-audit-starter' //looks like not necessary
     implementation 'io.jmix.audit:jmix-audit-ui-starter'
-    implementation("com.borets.addons:part-numbers-addon-starter:0.3.0-SNAPSHOT")
+    implementation("com.borets.addons:part-numbers-addon-starter:0.3.0")
     implementation("io.jmix.bpm:jmix-bpm-ui-starter")
     implementation("io.jmix.bpm:jmix-bpm-starter")
     themes("io.jmix.ui:jmix-ui-themes")
