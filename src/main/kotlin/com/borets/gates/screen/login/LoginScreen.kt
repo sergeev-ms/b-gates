@@ -6,6 +6,7 @@ import io.jmix.securityui.authentication.AuthDetails
 import io.jmix.securityui.authentication.LoginScreenSupport
 import io.jmix.ui.JmixApp
 import io.jmix.ui.Notifications
+import io.jmix.ui.WebBrowserTools
 import io.jmix.ui.action.Action.ActionPerformedEvent
 import io.jmix.ui.component.*
 import io.jmix.ui.navigation.Route
@@ -17,6 +18,7 @@ import org.springframework.security.authentication.BadCredentialsException
 import org.springframework.security.authentication.DisabledException
 import org.springframework.security.authentication.LockedException
 import java.util.*
+import kotlin.collections.HashMap
 
 @UiController("gates_LoginScreen")
 @UiDescriptor("login-screen.xml")
@@ -52,6 +54,9 @@ open class LoginScreen : Screen() {
 
     @Autowired
     private lateinit var app: JmixApp
+
+    @Autowired
+    private lateinit var webBrowserTools: WebBrowserTools
 
     private val log = LoggerFactory.getLogger(LoginScreen::class.java)
 
@@ -130,5 +135,12 @@ open class LoginScreen : Screen() {
                 else -> throw e
             }
         }
+    }
+
+    @Subscribe("loginKeycloak")
+    private fun onLoginKeycloak(event: ActionPerformedEvent) {
+        val params = HashMap<String, Any>()
+        params.put("target", "_self")
+        webBrowserTools.showWebPage("/oauth2/authorization/keycloak", params)
     }
 }

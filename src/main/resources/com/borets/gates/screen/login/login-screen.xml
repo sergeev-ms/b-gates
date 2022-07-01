@@ -6,6 +6,9 @@
                 caption="msg://loginButton"
                 icon="CHECK"
                 shortcut="ENTER"/>
+        <action id="loginKeycloak"
+                caption="Keycloak"
+                icon="KEY"/>
     </actions>
 
     <layout stylename="jmix-login-main-layout">
@@ -55,6 +58,10 @@
                     <button id="loginButton"
                             align="MIDDLE_CENTER"
                             action="submit"
+                            stylename="jmix-login-submit-button"/>
+                    <button id="loginKeycloakButton"
+                            align="MIDDLE_CENTER"
+                            action="loginKeycloak"
                             stylename="jmix-login-submit-button"/>
                 </vbox>
             </vbox>
