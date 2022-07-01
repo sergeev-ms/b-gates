@@ -22,40 +22,42 @@
         <action id="windowClose" caption="msg:///actions.Close" icon="EDITOR_CANCEL"/>
     </actions>
     <dialogMode height="600" width="800"/>
-    <layout spacing="true" expand="scrollBox">
+    <layout spacing="true" expand="container">
         <label id="title" stylename="h1"/>
-        <scrollBox id="scrollBox" spacing="true">
-            <form id="form" dataContainer="productChangeRequestDc">
-                <column width="450px">
-                    <entityPicker id="authorField" property="author" editable="false" stylename="borderless"/>
-                    <radioButtonGroup id="changeNatureField" property="changeNature" orientation="horizontal"/>
-                    <textField id="titleField" property="title" required="true"/>
-                    <textArea id="descriptionField" property="description" rows="5"/>
-                    <comboBox id="partTypeField" property="partType" required="true"/>
-                    <entitySuggestionField id="partField" property="part" minSearchStringLength="5"
-                                           required="true" inputPrompt="msg://partField.inputPrompt">
-                        <actions>
-                            <action id="openAction" type="entity_open"/>
-                            <action id="clearAction" type="entity_clear"/>
-                        </actions>
-                    </entitySuggestionField>
-                    <comboBox id="impactField" property="impact"/>
-                    <textArea id="impactNoteField" property="impactNote" rows="5"/>
-                    <comboBox id="futureImpactField" property="futureImpact"/>
-                    <textArea id="futureImpactNoteField" property="futureImpactNote" rows="5"/>
-                    <checkBox id="riskOfBusinessField" property="riskOfBusiness"/>
-                    <textArea id="riskNoteField" property="riskNote" rows="5"/>
-                    <checkBox id="utilizeInventoryField" property="utilizeInventory"/>
-                    <textArea id="utilizeInventoryNoteField" property="utilizeInventoryNote" rows="5"/>
-                    <checkBox id="productInStockField" property="productInStock"/>
-                    <checkBox id="reworkRequiredField" property="reworkRequired"/>
-                    <comboBox id="changeAppliedToField" property="changeAppliedTo"/>
-                </column>
-            </form>
-        </scrollBox>
-        <hbox id="editActions" spacing="true">
-            <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
-            <button id="closeBtn" action="windowClose"/>
+        <hbox id="container" width="100%" expand="scrollBox">
+            <scrollBox id="scrollBox" spacing="true">
+                <form id="form" dataContainer="productChangeRequestDc">
+                    <column width="450px">
+                        <entityPicker id="authorField" property="author" editable="false" stylename="borderless"/>
+                        <radioButtonGroup id="changeNatureField" property="changeNature" orientation="horizontal"/>
+                        <textField id="titleField" property="title" required="true"/>
+                        <textArea id="descriptionField" property="description" rows="5"/>
+                        <comboBox id="partTypeField" property="partType" required="true"/>
+                        <entitySuggestionField id="partField" property="part" minSearchStringLength="5"
+                                               required="true" inputPrompt="msg://partField.inputPrompt">
+                            <actions>
+                                <action id="openAction" type="entity_open"/>
+                                <action id="clearAction" type="entity_clear"/>
+                            </actions>
+                        </entitySuggestionField>
+                        <comboBox id="impactField" property="impact"/>
+                        <textArea id="impactNoteField" property="impactNote" rows="5"/>
+                        <comboBox id="futureImpactField" property="futureImpact"/>
+                        <textArea id="futureImpactNoteField" property="futureImpactNote" rows="5"/>
+                        <checkBox id="riskOfBusinessField" property="riskOfBusiness"/>
+                        <textArea id="riskNoteField" property="riskNote" rows="5"/>
+                        <checkBox id="utilizeInventoryField" property="utilizeInventory"/>
+                        <textArea id="utilizeInventoryNoteField" property="utilizeInventoryNote" rows="5"/>
+                        <checkBox id="productInStockField" property="productInStock"/>
+                        <checkBox id="reworkRequiredField" property="reworkRequired"/>
+                        <comboBox id="changeAppliedToField" property="changeAppliedTo"/>
+                    </column>
+                </form>
+            </scrollBox>
+            <vbox id="editActions" spacing="true" width="200px">
+                <button id="commitAndCloseBtn" action="windowCommitAndClose" width="100%"/>
+                <button id="closeBtn" action="windowClose" width="100%"/>
+            </vbox>
         </hbox>
     </layout>
 </window>
