@@ -12,7 +12,7 @@
     </endEvent>
     <sequenceFlow id="Flow_06fh08m" sourceRef="startEvent1" targetRef="Activity_0ds0icy" />
     <sequenceFlow id="Flow_0vl57k3" sourceRef="Activity_0ds0icy" targetRef="Event_1nf4aoi" />
-    <userTask id="Activity_0ds0icy" name="Chief Engineer" flowable:assignee="cea86f37-d7f0-5cb1-4d88-3e8b967b6038" jmix:assigneeSource="expression" jmix:assigneeValue="cea86f37-d7f0-5cb1-4d88-3e8b967b6038">
+    <userTask id="Activity_0ds0icy" name="Chief Engineer" flowable:assignee="sergeev_ms" jmix:assigneeSource="expression" jmix:assigneeValue="sergeev_ms">
       <extensionElements>
         <jmix:formData type="custom" screenId="gates_ProductChangeRequest.edit" />
         <jmix:conditionDetails conditionSource="userTaskOutcome" />

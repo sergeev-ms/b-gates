@@ -6,12 +6,15 @@ import com.google.gson.reflect.TypeToken
 import io.jmix.bpm.data.form.FormOutcome
 import io.jmix.bpm.entity.ProcessInstanceData
 import io.jmix.bpm.util.FlowableEntitiesConverter
+import io.jmix.bpmui.event.TaskCompletedUiEvent
 import io.jmix.bpmui.processform.ProcessFormContext
 import io.jmix.bpmui.processform.ProcessFormScreenOptions
 import io.jmix.core.security.CurrentAuthentication
 import io.jmix.ui.Dialogs
 import io.jmix.ui.Notifications
 import io.jmix.ui.UiComponents
+import io.jmix.ui.UiEventPublisher
+import io.jmix.ui.action.Action
 import io.jmix.ui.action.BaseAction
 import io.jmix.ui.action.DialogAction
 import io.jmix.ui.app.inputdialog.DialogActions
@@ -28,6 +31,7 @@ import io.jmix.ui.screen.Subscribe
 import io.jmix.ui.util.OperationResult
 import org.flowable.engine.RuntimeService
 import org.flowable.engine.TaskService
+import org.flowable.task.api.Task
 import org.springframework.beans.factory.annotation.Autowired
 import java.util.function.Consumer
 import javax.inject.Inject
@@ -49,6 +53,8 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
     private lateinit var currentAuthentication: CurrentAuthentication
     @Inject
     private lateinit var procFormHelper: ProcFormHelper
+    @Autowired
+    protected lateinit var eventPublisher: UiEventPublisher
 
     protected var activeInstanceData: ProcessInstanceData? = null
     protected var processVariables: Map<String, Any> = mutableMapOf()
@@ -253,20 +259,31 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
                 .singleResult()
             val taskData = flowableEntitiesConverter.createTaskData(task)
             if (taskData != null) {
-                val outcomes = processFormContext!!.formData.outcomes
                 taskButtonsLayout = uiComponents.create(VBoxLayout::class.java).apply {
                     spacing = true
                     setMargin(true, false, false, false)
                 }
-                outcomes.forEach(Consumer {
+                val outcomes = processFormContext!!.formData.outcomes
+                if (outcomes.isNotEmpty()) {
+                    outcomes.forEach {
+                        uiComponents.create(Button::class.java).apply {
+                            setWidthFull()
+                            icon = it.icon
+                            caption = procFormHelper.getMessage(it.caption)
+                            id = it.id
+                            action = createTaskAction(it)
+                        }.let { taskButtonsLayout.add(it) }
+                    }
+                } else {
                     uiComponents.create(Button::class.java).apply {
                         setWidthFull()
-                        icon = it.icon
-                        caption = procFormHelper.getMessage(it.caption)
-                        id = it.id
-                        action = createTaskAction(it)
+                        icon = JmixIcon.STEP_FORWARD.source()
+                        caption = "Complete"
+                        id = "completeTaskBtn"
+                        action = createCompleteTaskAction(task)
                     }.let { taskButtonsLayout.add(it) }
-                })
+                }
+
                 container.add(taskButtonsLayout)
             }
         }
@@ -292,6 +309,25 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
                 }
             }
     }
+
+    protected fun createCompleteTaskAction(task: Task): Action {
+        return BaseAction("completeTaskAction")
+            .withHandler {
+                commitChanges().then {
+                    completeTaskWithNoOutcome(task)
+                }
+            }
+    }
+
+    protected fun completeTaskWithNoOutcome(task: Task) {
+        taskService.complete(task.id)
+        eventPublisher.publishEvent(TaskCompletedUiEvent(this, task))
+        showTaskCompletionNotification("process.notification.taskCompleted")
+        removeButtons()
+        if (annotationProcFormContext.closeEditorAfterAction)
+            this.close(StandardOutcome.COMMIT)
+    }
+
 
     private fun showInputDialog(formOutcome: FormOutcome, formFieldConfigs: List<DynamicFormFieldConfig>) {
         val inputParameters = formFieldConfigs.map {
@@ -322,12 +358,16 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
             .withOutcome(formOutcome.id)
             .withProcessVariables(processVariables)
             .complete()
-        notifications.create(Notifications.NotificationType.TRAY)
-            .withCaption(procFormHelper.getMessage("process.notification.taskCompleted"))
-            .show()
+        showTaskCompletionNotification("process.notification.taskCompleted")
         removeButtons()
         if (annotationProcFormContext.closeEditorAfterAction)
-            this.close(StandardOutcome.COMMIT)
+            closeWithDefaultAction()
+    }
+
+    private fun showTaskCompletionNotification(messageKey: String) {
+        notifications.create(Notifications.NotificationType.TRAY)
+            .withCaption(procFormHelper.getMessage(messageKey))
+            .show()
     }
 
     private fun getDialogFields(formParamName: String): List<DynamicFormFieldConfig?> {
