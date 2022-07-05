@@ -1,32 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.flowable.org/processdef">
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:jmix="http://jmix.io/schema/bpm/bpmn" xmlns:flowable="http://flowable.org/bpmn" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.flowable.org/processdef">
   <process id="pcr-review" name="Pcr-review" isExecutable="true">
+    <extensionElements>
+      <jmix:conditionDetails conditionSource="userTaskOutcome" />
+    </extensionElements>
     <startEvent id="startEvent1">
       <outgoing>Flow_06fh08m</outgoing>
     </startEvent>
     <endEvent id="Event_1nf4aoi">
-      <incoming>Flow_1cwfb6i</incoming>
+      <incoming>Flow_0vl57k3</incoming>
     </endEvent>
-    <sequenceFlow id="Flow_06fh08m" sourceRef="startEvent1" targetRef="Event_0n63ey8" />
-    <sequenceFlow id="Flow_1cwfb6i" sourceRef="Event_0n63ey8" targetRef="Event_1nf4aoi" />
-    <intermediateCatchEvent id="Event_0n63ey8" name="">
-      <documentation />
+    <sequenceFlow id="Flow_06fh08m" sourceRef="startEvent1" targetRef="Activity_0ds0icy" />
+    <sequenceFlow id="Flow_0vl57k3" sourceRef="Activity_0ds0icy" targetRef="Event_1nf4aoi" />
+    <userTask id="Activity_0ds0icy" name="Chief Engineer" flowable:assignee="cea86f37-d7f0-5cb1-4d88-3e8b967b6038" jmix:assigneeSource="expression" jmix:assigneeValue="cea86f37-d7f0-5cb1-4d88-3e8b967b6038">
+      <extensionElements>
+        <jmix:formData type="custom" screenId="gates_ProductChangeRequest.edit" />
+        <jmix:conditionDetails conditionSource="userTaskOutcome" />
+      </extensionElements>
       <incoming>Flow_06fh08m</incoming>
-      <outgoing>Flow_1cwfb6i</outgoing>
-      <timerEventDefinition id="TimerEventDefinition_03gcnuj">
-        <timeDuration xsi:type="tFormalExpression">PT1H30M</timeDuration>
-      </timerEventDefinition>
-    </intermediateCatchEvent>
+      <outgoing>Flow_0vl57k3</outgoing>
+    </userTask>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_process">
     <bpmndi:BPMNPlane id="BPMNPlane_process" bpmnElement="pcr-review">
+      <bpmndi:BPMNEdge id="Flow_0vl57k3_di" bpmnElement="Flow_0vl57k3">
+        <omgdi:waypoint x="360" y="165" />
+        <omgdi:waypoint x="442" y="165" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_06fh08m_di" bpmnElement="Flow_06fh08m">
         <omgdi:waypoint x="180" y="165" />
-        <omgdi:waypoint x="292" y="165" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1cwfb6i_di" bpmnElement="Flow_1cwfb6i">
-        <omgdi:waypoint x="328" y="165" />
-        <omgdi:waypoint x="442" y="165" />
+        <omgdi:waypoint x="260" y="165" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="BPMNShape_startEvent1" bpmnElement="startEvent1">
         <omgdc:Bounds x="150" y="150" width="30" height="30" />
@@ -34,8 +37,8 @@
       <bpmndi:BPMNShape id="Event_1nf4aoi_di" bpmnElement="Event_1nf4aoi">
         <omgdc:Bounds x="442" y="147" width="36" height="36" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1gmx7vk_di" bpmnElement="Event_0n63ey8">
-        <omgdc:Bounds x="292" y="147" width="36" height="36" />
+      <bpmndi:BPMNShape id="Activity_0q40lg1_di" bpmnElement="Activity_0ds0icy">
+        <omgdc:Bounds x="260" y="125" width="100" height="80" />
       </bpmndi:BPMNShape>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

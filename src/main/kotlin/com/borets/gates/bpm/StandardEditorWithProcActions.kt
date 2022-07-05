@@ -247,7 +247,7 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
         if (processFormContext != null) {
             //Check if the task is not for the current user
             val task = taskService.createTaskQuery()
-                .taskCandidateOrAssigned((currentAuthentication.user as User).id.toString())
+                .taskCandidateOrAssigned((currentAuthentication.user as User).username)
                 .taskId(processFormContext!!.task.id)
                 .active()
                 .singleResult()
@@ -293,20 +293,16 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
             }
     }
 
-    private fun showInputDialog(formOutcome: FormOutcome, formFieldConfigs: List<DynamicFormFieldConfig?>) {
-        val inputParameters = arrayOfNulls<InputParameter>(formFieldConfigs.size)
-        var i = 0
-        val formFieldConfigsSize = formFieldConfigs.size
-        while (i < formFieldConfigsSize) {
-            val formFieldConfig = formFieldConfigs[i]
-            val field = procFormHelper.createComponent(formFieldConfig!!) as Field<*>
-            field.setWidthFull()
-            field.caption = procFormHelper.getMessage(formFieldConfig.caption!!)
-            val inputParameter = InputParameter(formFieldConfig.variableName!!)
-                .withField { field }
-            inputParameters[i] = inputParameter
-            i++
-        }
+    private fun showInputDialog(formOutcome: FormOutcome, formFieldConfigs: List<DynamicFormFieldConfig>) {
+        val inputParameters = formFieldConfigs.map {
+            (procFormHelper.createComponent(it) as Field<*>).apply {
+                this.setWidthFull()
+                this.caption = procFormHelper.getMessage(it.caption!!)
+            }.run {
+                InputParameter(it.variableName!!).withField { this }
+            }
+        }.toTypedArray()
+
         val taskData = flowableEntitiesConverter.createTaskData(processFormContext!!.task)
         dialogs.createInputDialog(this)
             .withCaption(procFormHelper.getLocTaskName(taskData!!.taskDefinitionKey, processDefinitionKey))
@@ -321,6 +317,7 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
     }
 
     private fun completeTask(formOutcome: FormOutcome, processVariables: MutableMap<String, Any>) {
+        //try to use TaskService
         processFormContext!!.taskCompletion()
             .withOutcome(formOutcome.id)
             .withProcessVariables(processVariables)
