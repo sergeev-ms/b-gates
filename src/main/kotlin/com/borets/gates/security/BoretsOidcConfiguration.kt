@@ -1,11 +1,11 @@
 package com.borets.gates.security
 
+import com.borets.gates.app.MySynchronizingOidcUserMapper
 import io.jmix.core.JmixOrder
 import io.jmix.oidc.claimsmapper.ClaimsRolesMapper
 import io.jmix.oidc.claimsmapper.DefaultClaimsRolesMapper
 import io.jmix.oidc.userinfo.DefaultJmixOidcUserService
 import io.jmix.oidc.userinfo.JmixOidcUserService
-import io.jmix.oidc.usermapper.DefaultOidcUserMapper
 import io.jmix.security.SecurityConfigurers
 import io.jmix.security.role.ResourceRoleRepository
 import io.jmix.security.role.RowLevelRoleRepository
@@ -29,10 +29,7 @@ open class BoretsOidcConfiguration {
     ): ClaimsRolesMapper = DefaultClaimsRolesMapper(resourceRoleRepository, rowLevelRowRepository)
 
     @Bean
-    open fun oidcUserService(oidcUserMapper: DefaultOidcUserMapper) = DefaultJmixOidcUserService(oidcUserMapper)
-
-    @Bean
-    open fun userMapper(claimsRolesMapper: ClaimsRolesMapper) = DefaultOidcUserMapper(claimsRolesMapper)
+    open fun oidcUserService(oidcUserMapper: MySynchronizingOidcUserMapper) = DefaultJmixOidcUserService(oidcUserMapper)
 
     @EnableWebSecurity
     @Order(JmixOrder.HIGHEST_PRECEDENCE + 100)
