@@ -23,7 +23,7 @@ class MySynchronizingOidcUserMapper(
     }
 
     override fun populateUserAttributes(oidcUser: OidcUser, jmixUser: User) {
-        jmixUser.username = oidcUser.name
+        jmixUser.username = oidcUser.preferredUsername
         jmixUser.firstName = oidcUser.givenName
         jmixUser.lastName = oidcUser.familyName
         jmixUser.email = oidcUser.email
