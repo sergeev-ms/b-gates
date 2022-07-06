@@ -58,6 +58,12 @@ dependencies {
     implementation 'io.jmix.translations:jmix-translations-ru'
 }
 
+bootRun {
+    if (System.getProperty('jvmArgs')) {
+        jvmArgs = (System.getProperty('jvmArgs').split("\\s+") as List)
+    }
+}
+
 test {
     useJUnitPlatform()
 }
