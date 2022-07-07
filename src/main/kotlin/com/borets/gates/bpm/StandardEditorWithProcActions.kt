@@ -3,12 +3,16 @@ package com.borets.gates.bpm
 import com.borets.gates.entity.User
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
+import io.jmix.bpm.data.form.FormData
 import io.jmix.bpm.data.form.FormOutcome
 import io.jmix.bpm.entity.ProcessInstanceData
+import io.jmix.bpm.processform.ProcessFormDataExtractor
 import io.jmix.bpm.util.FlowableEntitiesConverter
 import io.jmix.bpmui.event.TaskCompletedUiEvent
 import io.jmix.bpmui.processform.ProcessFormContext
 import io.jmix.bpmui.processform.ProcessFormScreenOptions
+import io.jmix.bpmui.processform.TaskCompletion
+import io.jmix.core.MetadataTools
 import io.jmix.core.security.CurrentAuthentication
 import io.jmix.ui.Dialogs
 import io.jmix.ui.Notifications
@@ -34,31 +38,38 @@ import org.flowable.engine.TaskService
 import org.flowable.task.api.Task
 import org.springframework.beans.factory.annotation.Autowired
 import java.util.function.Consumer
-import javax.inject.Inject
 
 abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
-    @Inject
+    @Autowired
     protected lateinit var runtimeService: RuntimeService
-    @Inject
+    @Autowired
     private lateinit var notifications: Notifications
-    @Inject
+    @Autowired
     private lateinit var uiComponents: UiComponents
-    @Inject
+    @Autowired
     private lateinit var dialogs: Dialogs
-    @Inject
+    @Autowired
     private lateinit var taskService: TaskService
     @Autowired
     private lateinit var flowableEntitiesConverter: FlowableEntitiesConverter
     @Autowired
     private lateinit var currentAuthentication: CurrentAuthentication
-    @Inject
+    @Autowired
     private lateinit var procFormHelper: ProcFormHelper
     @Autowired
     protected lateinit var eventPublisher: UiEventPublisher
+    @Autowired
+    protected lateinit var processFormDataExtractor: ProcessFormDataExtractor
+    @Autowired
+    private lateinit var taskCompletion: TaskCompletion
+    @Autowired
+    private lateinit var metadataTools: MetadataTools
+
+    protected var processFormContext: ProcessFormContext? = null
+    protected var processVariables: Map<String, Any> = mutableMapOf()
 
     protected var activeInstanceData: ProcessInstanceData? = null
-    protected var processVariables: Map<String, Any> = mutableMapOf()
-    protected var processFormContext: ProcessFormContext? = null
+
     private lateinit var annotationProcFormContext: ProcFormContext
     private lateinit var buttonsContainer: ComponentContainer
     private lateinit var taskButtonsLayout: VBoxLayout
@@ -66,31 +77,25 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
     private lateinit var processDefinitionKey: String
     private var beforeProcessStartHandler: Consumer<StandardEditor<T>>? = null
 
-
-
     @Subscribe
-    fun init(event: InitEvent) {
+    fun afterInit(@Suppress("UNUSED_PARAMETER") event: AfterInitEvent) {
+        //if the screen is opened from Task
         if (event.options is ProcessFormScreenOptions) {
             processVariables = (event.options as ProcessFormScreenOptions).processVariables
             processFormContext = (event.options as ProcessFormScreenOptions).processFormContext
         }
-    }
 
-    @Subscribe
-    fun afterInit(@Suppress("UNUSED_PARAMETER") event: AfterInitEvent) {
         annotationProcFormContext = javaClass.getAnnotation(ProcFormContext::class.java)
+        //if the screen is opened from Task
         if (processVariables.containsKey(annotationProcFormContext.processVariableEntityName)) {
             @Suppress("UNCHECKED_CAST")
             val entity = processVariables[annotationProcFormContext.processVariableEntityName] as T
             setEntityToEdit(entity)
         }
-        val component = window.getComponentNN(annotationProcFormContext.actionsContainerId)
-        require(component is ComponentContainer) { "The component is not ComponentContainer" }
-        buttonsContainer = component
-        processDefinitionKey = getProcessDefinitionKey()
+        //component container to put Buttons
+        buttonsContainer = window.getComponentNN(annotationProcFormContext.actionsContainerId) as ComponentContainer
+        processDefinitionKey = annotationProcFormContext.processDefinitionKey
 
-        createProcessButtons(buttonsContainer)
-        createTaskButtons(buttonsContainer)
     }
 
     @Subscribe
@@ -98,9 +103,12 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
         activeInstanceData = if (processFormContext == null) {
             activeProcessInstanceData
         } else {
-            val processInstanceId = processFormContext!!.task.processInstanceId
-            getProcessInstanceDataById(processInstanceId)
+            getProcessInstanceDataById(processFormContext!!.task.processInstanceId)
         }
+
+        createProcessButtons()
+        createTaskButtons()
+
         refreshButtonsState()
     }
 
@@ -111,18 +119,14 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
         return flowableEntitiesConverter.createProcessInstanceData(processInstance)
     }
 
-    protected fun getProcessDefinitionKey(): String {
-        return annotationProcFormContext.processDefinitionKey
-    }
-
-    protected fun createProcessButtons(container: ComponentContainer) {
+    protected fun createProcessButtons() {
         processButtonsLayout = uiComponents.create(VBoxLayout::class.java).apply {
             spacing = true
             setMargin(true, false, false, false)
         }.also {
             it.add(startButton, suspendBtn, cancelBtn)
         }
-        container.add(processButtonsLayout)
+        buttonsContainer.add(processButtonsLayout)
     }
 
     //Dialogs.MessageType.WARNING
@@ -177,12 +181,10 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
                         if (annotationProcFormContext.closeEditorAfterAction) closeWithCommit()
                         else commitChanges()
                     if (OperationResult.Status.SUCCESS == operationResult.status) {
-                        val businessKey = businessKey
                         val processVariables: Map<String, Any> = prepareProcessVariables()
-                        val processInstance = runtimeService.startProcessInstanceByKey(
-                            processDefinitionKey,
-                            businessKey, processVariables
-                        )
+                        val processInstance =
+                            runtimeService.startProcessInstanceByKey(processDefinitionKey, businessKey, processVariables)
+
                         activeInstanceData = flowableEntitiesConverter.createProcessInstanceData(processInstance)
                         notifications.create(Notifications.NotificationType.TRAY)
                             .withCaption(procFormHelper.getMessage("process.notification.started"))
@@ -240,71 +242,81 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
     }
 
     protected val businessKey: String
-        get() = editedEntity.toString()
+        get() = processDefinitionKey + ":" + metadataTools.getInstanceName(editedEntity)
 
     protected fun prepareProcessVariables(): MutableMap<String, Any> {
         val variables: MutableMap<String, Any> = mutableMapOf()
         variables[annotationProcFormContext.processVariableEntityName] = editedEntity as Any
-        variables["author"] = currentAuthentication.user as User
         return variables
     }
 
-    protected fun createTaskButtons(container: ComponentContainer) {
-        if (processFormContext != null) {
-            //Check if the task is not for the current user
-            val task = taskService.createTaskQuery()
-                .taskCandidateOrAssigned((currentAuthentication.user as User).username)
-                .taskId(processFormContext!!.task.id)
-                .active()
-                .singleResult()
-            val taskData = flowableEntitiesConverter.createTaskData(task)
-            if (taskData != null) {
-                taskButtonsLayout = uiComponents.create(VBoxLayout::class.java).apply {
-                    spacing = true
-                    setMargin(true, false, false, false)
-                }
-                val outcomes = processFormContext!!.formData.outcomes
-                if (outcomes.isNotEmpty()) {
-                    outcomes.forEach {
-                        uiComponents.create(Button::class.java).apply {
-                            setWidthFull()
-                            icon = it.icon
-                            caption = procFormHelper.getMessage(it.caption)
-                            id = it.id
-                            action = createTaskAction(it)
-                        }.let { taskButtonsLayout.add(it) }
-                    }
-                } else {
+    protected fun createTaskButtons() {
+        if (activeInstanceData != null) {
+            //Current task. If screen was opened from task, take it from options
+            //otherwise query by processInstanceId
+            val task : Task = if (processFormContext != null) {
+                taskService.createTaskQuery()
+                    .taskCandidateOrAssigned((currentAuthentication.user as User).username)
+                    .taskId(processFormContext!!.task.id)
+                    .active()
+                    .singleResult()
+            } else {
+                taskService.createTaskQuery()
+                    .processInstanceId(activeInstanceData!!.id)
+                    .taskCandidateOrAssigned((currentAuthentication.user as User).username)
+                    .active()
+                    .singleResult()
+            }
+
+            taskButtonsLayout = uiComponents.create(VBoxLayout::class.java).apply {
+                spacing = true
+                setMargin(true, false, false, false)
+            }
+
+            val taskFormData = processFormDataExtractor.getTaskFormData(task.id)
+            val outcomes = taskFormData?.outcomes!!
+
+            if (outcomes.isNotEmpty()) {
+                outcomes.forEach {
                     uiComponents.create(Button::class.java).apply {
                         setWidthFull()
-                        icon = JmixIcon.STEP_FORWARD.source()
-                        caption = "Complete"
-                        id = "completeTaskBtn"
-                        action = createCompleteTaskAction(task)
+                        icon = it.icon
+                        caption = procFormHelper.getMessage(it.caption)
+                        id = it.id
+                        action = createTaskAction(task, taskFormData, it)
                     }.let { taskButtonsLayout.add(it) }
                 }
-
-                container.add(taskButtonsLayout)
+            } else {
+                uiComponents.create(Button::class.java).apply {
+                    setWidthFull()
+                    icon = JmixIcon.STEP_FORWARD.source()
+                    caption = "Complete"
+                    id = "completeTaskBtn"
+                    action = createCompleteTaskAction(task)
+                }.let { taskButtonsLayout.add(it) }
             }
+
+            buttonsContainer.add(taskButtonsLayout)
+
         }
     }
 
-    protected fun createTaskAction(formOutcome: FormOutcome): BaseAction {
-        return BaseAction(formOutcome.id)
+    protected fun createTaskAction(task: Task, formData: FormData, outcome: FormOutcome): BaseAction {
+        return BaseAction(outcome.id)
             .withHandler {
                 commitChanges().then {
                     val dynamicFormFieldConfigs: List<DynamicFormFieldConfig> = mutableListOf()
 
-                    processFormContext!!.formData.formParams
+                    formData.formParams
                         .filter { "dynamic_fields_config" == it.name }
                         .flatMap { getDialogFields(it.value) }
                         .filterNotNull()
-                        .filter { formOutcome.id == it.outcomeId } to dynamicFormFieldConfigs
+                        .filter { outcome.id == it.outcomeId } to dynamicFormFieldConfigs
 
                     if (dynamicFormFieldConfigs.isNotEmpty()) {
-                        showInputDialog(formOutcome, dynamicFormFieldConfigs)
+                        showInputDialog(task, outcome, dynamicFormFieldConfigs)
                     } else {
-                        completeTask(formOutcome, mutableMapOf())
+                        completeTask(task, outcome, mutableMapOf())
                     }
                 }
             }
@@ -329,7 +341,7 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
     }
 
 
-    private fun showInputDialog(formOutcome: FormOutcome, formFieldConfigs: List<DynamicFormFieldConfig>) {
+    private fun showInputDialog(task: Task, formOutcome: FormOutcome, formFieldConfigs: List<DynamicFormFieldConfig>) {
         val inputParameters = formFieldConfigs.map {
             (procFormHelper.createComponent(it) as Field<*>).apply {
                 this.setWidthFull()
@@ -339,25 +351,26 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
             }
         }.toTypedArray()
 
-        val taskData = flowableEntitiesConverter.createTaskData(processFormContext!!.task)
+
         dialogs.createInputDialog(this)
-            .withCaption(procFormHelper.getLocTaskName(taskData!!.taskDefinitionKey, processDefinitionKey))
+            .withCaption(procFormHelper.getLocTaskName(task.taskDefinitionKey, processDefinitionKey))
             .withActions(DialogActions.OK_CANCEL)
             .withParameters(*inputParameters)
             .withCloseListener {
                 if (it.closedWith(DialogOutcome.OK)) {
-                    completeTask(formOutcome,it.values)
+                    completeTask(task, formOutcome,it.values)
                 }
             }
             .show()
     }
 
-    private fun completeTask(formOutcome: FormOutcome, processVariables: MutableMap<String, Any>) {
+    private fun completeTask(task: Task, outcome: FormOutcome, processVariables: MutableMap<String, Any>) {
         //try to use TaskService
-        processFormContext!!.taskCompletion()
-            .withOutcome(formOutcome.id)
+        taskCompletion.withTask(task)
+            .withOutcome(outcome.id)
             .withProcessVariables(processVariables)
             .complete()
+
         showTaskCompletionNotification("process.notification.taskCompleted")
         removeButtons()
         if (annotationProcFormContext.closeEditorAfterAction)
@@ -392,12 +405,13 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
                 .singleResult()
             return flowableEntitiesConverter.createProcessInstanceData(processInstance)
         }
+
     protected val isStartActionEnabled: Boolean
         get() = activeInstanceData == null
     protected val isSuspendActionEnabled: Boolean
         get() = activeInstanceData != null
 
-    fun setBeforeProcessStartHandler(beforeProcessStartHandler: Consumer<StandardEditor<T>>?) {
+    fun setBeforeProcessStartHandler(beforeProcessStartHandler: Consumer<StandardEditor<T>>) {
         this.beforeProcessStartHandler = beforeProcessStartHandler
     }
 }

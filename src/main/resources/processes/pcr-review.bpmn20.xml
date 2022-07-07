@@ -8,37 +8,72 @@
       <outgoing>Flow_06fh08m</outgoing>
     </startEvent>
     <endEvent id="Event_1nf4aoi">
-      <incoming>Flow_0vl57k3</incoming>
+      <extensionElements>
+        <jmix:conditionDetails conditionSource="userTaskOutcome" />
+      </extensionElements>
+      <incoming>Flow_1vrdoo0</incoming>
     </endEvent>
     <sequenceFlow id="Flow_06fh08m" sourceRef="startEvent1" targetRef="Activity_0ds0icy" />
-    <sequenceFlow id="Flow_0vl57k3" sourceRef="Activity_0ds0icy" targetRef="Event_1nf4aoi" />
     <userTask id="Activity_0ds0icy" name="Chief Engineer" flowable:assignee="sergeev_ms" jmix:assigneeSource="expression" jmix:assigneeValue="sergeev_ms">
       <extensionElements>
-        <jmix:formData type="custom" screenId="gates_ProductChangeRequest.edit" />
+        <jmix:formData type="custom" screenId="gates_ProductChangeRequest.edit">
+          <jmix:formOutcomes>
+            <jmix:formOutcome id="approve" caption="Approve" icon="font-icon:CHECK" />
+            <jmix:formOutcome id="adjust" caption="Adjust" icon="font-icon:QUESTION" />
+          </jmix:formOutcomes>
+        </jmix:formData>
         <jmix:conditionDetails conditionSource="userTaskOutcome" />
       </extensionElements>
       <incoming>Flow_06fh08m</incoming>
-      <outgoing>Flow_0vl57k3</outgoing>
+      <outgoing>Flow_1d7jh2d</outgoing>
+      <outgoing>Flow_1vrdoo0</outgoing>
     </userTask>
+    <endEvent id="Event_0kw010n">
+      <extensionElements>
+        <jmix:conditionDetails conditionSource="userTaskOutcome" />
+      </extensionElements>
+      <incoming>Flow_1d7jh2d</incoming>
+    </endEvent>
+    <sequenceFlow id="Flow_1d7jh2d" sourceRef="Activity_0ds0icy" targetRef="Event_0kw010n">
+      <extensionElements>
+        <jmix:conditionDetails conditionSource="userTaskOutcome" userTaskId="Activity_0ds0icy" userTaskOutcome="approve" />
+      </extensionElements>
+      <conditionExpression xsi:type="tFormalExpression"></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_1vrdoo0" sourceRef="Activity_0ds0icy" targetRef="Event_1nf4aoi">
+      <extensionElements>
+        <jmix:conditionDetails conditionSource="userTaskOutcome" userTaskId="Activity_0ds0icy" userTaskOutcome="outcome" />
+      </extensionElements>
+      <conditionExpression xsi:type="tFormalExpression"></conditionExpression>
+    </sequenceFlow>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_process">
     <bpmndi:BPMNPlane id="BPMNPlane_process" bpmnElement="pcr-review">
-      <bpmndi:BPMNEdge id="Flow_0vl57k3_di" bpmnElement="Flow_0vl57k3">
-        <omgdi:waypoint x="360" y="165" />
-        <omgdi:waypoint x="442" y="165" />
+      <bpmndi:BPMNEdge id="Flow_1d7jh2d_di" bpmnElement="Flow_1d7jh2d">
+        <omgdi:waypoint x="310" y="205" />
+        <omgdi:waypoint x="310" y="372" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_06fh08m_di" bpmnElement="Flow_06fh08m">
         <omgdi:waypoint x="180" y="165" />
         <omgdi:waypoint x="260" y="165" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1vrdoo0_di" bpmnElement="Flow_1vrdoo0">
+        <omgdi:waypoint x="360" y="165" />
+        <omgdi:waypoint x="551" y="165" />
+        <omgdi:waypoint x="551" y="120" />
+        <omgdi:waypoint x="742" y="120" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="BPMNShape_startEvent1" bpmnElement="startEvent1">
         <omgdc:Bounds x="150" y="150" width="30" height="30" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1nf4aoi_di" bpmnElement="Event_1nf4aoi">
-        <omgdc:Bounds x="442" y="147" width="36" height="36" />
+        <omgdc:Bounds x="742" y="102" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0q40lg1_di" bpmnElement="Activity_0ds0icy">
         <omgdc:Bounds x="260" y="125" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0kw010n_di" bpmnElement="Event_0kw010n">
+        <omgdc:Bounds x="292" y="372" width="36" height="36" />
       </bpmndi:BPMNShape>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
