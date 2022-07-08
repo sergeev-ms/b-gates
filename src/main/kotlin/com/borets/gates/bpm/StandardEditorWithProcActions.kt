@@ -29,12 +29,14 @@ import io.jmix.ui.component.ComponentContainer
 import io.jmix.ui.component.Field
 import io.jmix.ui.component.VBoxLayout
 import io.jmix.ui.icon.JmixIcon
+import io.jmix.ui.screen.MapScreenOptions
 import io.jmix.ui.screen.StandardEditor
 import io.jmix.ui.screen.StandardOutcome
 import io.jmix.ui.screen.Subscribe
 import io.jmix.ui.util.OperationResult
 import org.flowable.engine.RuntimeService
 import org.flowable.engine.TaskService
+import org.flowable.engine.runtime.ProcessInstance
 import org.flowable.task.api.Task
 import org.springframework.beans.factory.annotation.Autowired
 import java.util.function.Consumer
@@ -65,45 +67,62 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
     @Autowired
     private lateinit var metadataTools: MetadataTools
 
-    protected var processFormContext: ProcessFormContext? = null
-    protected var processVariables: Map<String, Any> = mutableMapOf()
-
-    protected var activeInstanceData: ProcessInstanceData? = null
-
     private lateinit var annotationProcFormContext: ProcFormContext
     private lateinit var buttonsContainer: ComponentContainer
     private lateinit var taskButtonsLayout: VBoxLayout
     private lateinit var processButtonsLayout: VBoxLayout
     private lateinit var processDefinitionKey: String
+
     private var beforeProcessStartHandler: Consumer<StandardEditor<T>>? = null
 
-    @Subscribe
-    fun afterInit(@Suppress("UNUSED_PARAMETER") event: AfterInitEvent) {
-        //if the screen is opened from Task
-        if (event.options is ProcessFormScreenOptions) {
-            processVariables = (event.options as ProcessFormScreenOptions).processVariables
-            processFormContext = (event.options as ProcessFormScreenOptions).processFormContext
-        }
+    private var task: Task? = null
+    private var isOpenedFromTask: Boolean = false
+    protected var processVariables: Map<String, Any> = mutableMapOf()
+    private var activeProcInstance: ProcessInstance? = null
 
+    @Subscribe
+    fun afterInit(event: AfterInitEvent) {
         annotationProcFormContext = javaClass.getAnnotation(ProcFormContext::class.java)
-        //if the screen is opened from Task
-        if (processVariables.containsKey(annotationProcFormContext.processVariableEntityName)) {
-            @Suppress("UNCHECKED_CAST")
-            val entity = processVariables[annotationProcFormContext.processVariableEntityName] as T
-            setEntityToEdit(entity)
-        }
         //component container to put Buttons
         buttonsContainer = window.getComponentNN(annotationProcFormContext.actionsContainerId) as ComponentContainer
         processDefinitionKey = annotationProcFormContext.processDefinitionKey
 
+        //Screen was opened from Task entity
+        if (event.options is MapScreenOptions && (event.options as MapScreenOptions).params.containsKey("task")) {
+            isOpenedFromTask = true
+            task = (event.options as MapScreenOptions).params["task"] as Task
+            processVariables = runtimeService.getVariables(task?.executionId)
+
+            activeProcInstance = runtimeService.createProcessInstanceQuery()
+                .processInstanceId(task!!.processInstanceId)
+                .singleResult()
+
+            //if the screen is opened from Task
+            @Suppress("UNCHECKED_CAST")
+            val entity = processVariables[annotationProcFormContext.processVariableEntityName] as T
+            setEntityToEdit(entity)
+
+        }
     }
 
     @Subscribe
     fun afterShow(@Suppress("UNUSED_PARAMETER") event: AfterShowEvent) {
-        activeInstanceData = if (processFormContext == null) {
-            activeProcessInstanceData
-        } else {
-            getProcessInstanceDataById(processFormContext!!.task.processInstanceId)
+        if (!isOpenedFromTask) {
+            //Screen was opened from browse-screen. Try to find active process and task for current user
+            activeProcInstance = runtimeService.createProcessInstanceQuery()
+                .processDefinitionKey(processDefinitionKey)
+                .variableValueEquals(annotationProcFormContext.processVariableEntityName, editedEntity)
+                .orderByStartTime()
+                .desc()
+                .singleResult()
+
+            if (activeProcInstance != null) {
+                task = taskService.createTaskQuery()
+                    .processInstanceId(activeProcInstance!!.id)
+                    .taskCandidateOrAssigned((currentAuthentication.user as User).username)
+                    .active()
+                    .singleResult()
+            }
         }
 
         createProcessButtons()
@@ -124,114 +143,143 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
             spacing = true
             setMargin(true, false, false, false)
         }.also {
-            it.add(startButton, suspendBtn, cancelBtn)
+            it.add(startButton, suspendBtn, activateBtn, cancelBtn)
         }
         buttonsContainer.add(processButtonsLayout)
     }
 
+    private val startButton: Button
+        get() {
+            return uiComponents.create(Button::class.java).apply {
+                id = "startProcessBtn"
+                caption = procFormHelper.getMessage("process.startProcessBtn")
+                icon = JmixIcon.PLAY.source()
+                setWidthFull()
+                action = BaseAction("startProcess")
+                    .withHandler {
+                        if (beforeProcessStartHandler != null)
+                            beforeProcessStartHandler!!.accept(this@StandardEditorWithProcActions)
+                        val operationResult: OperationResult =
+                            if (annotationProcFormContext.closeEditorAfterAction) closeWithCommit()
+                            else commitChanges()
+                        if (OperationResult.Status.SUCCESS == operationResult.status) {
+                            val processVariables: Map<String, Any> = prepareProcessVariables()
+                            activeProcInstance =
+                                runtimeService.startProcessInstanceByKey(processDefinitionKey, businessKey, processVariables)
+
+                            notifications.create(Notifications.NotificationType.TRAY)
+                                .withCaption(procFormHelper.getMessage("process.notification.started"))
+                                .show()
+                            refreshButtonsState()
+                        }
+                    }.apply {
+                        addEnabledRule { isStartActionEnabled }
+                    }
+            }
+        }
+
     //Dialogs.MessageType.WARNING
     private val cancelBtn: Button
         get() {
-            val cancelButton = uiComponents.create(Button::class.java)
-            cancelButton.id = "cancelProcessBtn"
-            cancelButton.caption = procFormHelper.getMessage("process.cancelProcessBtn")
-            cancelButton.icon = JmixIcon.STOP.source()
-            cancelButton.setWidthFull()
-            val cancelProcessAction = BaseAction("cancelProcess")
-                .withHandler {
-                    dialogs.createOptionDialog() //Dialogs.MessageType.WARNING
-                        .withCaption(procFormHelper.getMessage("cancelProcessBtn.confirmationDialog.caption"))
-                        .withMessage(procFormHelper.getMessage("cancelProcessBtn.confirmationDialog.message"))
-                        .withActions(
-                            DialogAction(DialogAction.Type.OK)
-                                .withHandler {
-                                    val operationResult: OperationResult =
-                                        if (annotationProcFormContext.closeEditorAfterAction)
-                                            closeWithCommit()
-                                        else commitChanges()
-                                    if (OperationResult.Status.SUCCESS == operationResult.status) {
-                                        runtimeService.deleteProcessInstance(activeInstanceData!!.id, "delete")
-                                        notifications.create(Notifications.NotificationType.TRAY)
-                                            .withCaption(procFormHelper.getMessage("process.notification.canceled"))
-                                            .show()
-                                        activeInstanceData = null
-                                        refreshButtonsState()
-                                    }
-                                },
-                            DialogAction(DialogAction.Type.CANCEL)
-                        )
-                        .show()
-                }
-            cancelProcessAction.addEnabledRule { isSuspendActionEnabled }
-            cancelButton.action = cancelProcessAction
-            return cancelButton
-        }
-
-    private val startButton: Button
-        get() {
-            val startButton = uiComponents.create(Button::class.java)
-            startButton.id = "startProcessBtn"
-            startButton.caption = procFormHelper.getMessage("process.startProcessBtn")
-            startButton.icon = JmixIcon.PLAY.source()
-            startButton.setWidthFull()
-            val startProcessAction = BaseAction("startProcess")
-                .withHandler {
-                    if (beforeProcessStartHandler != null) beforeProcessStartHandler!!.accept(this)
-                    val operationResult: OperationResult =
-                        if (annotationProcFormContext.closeEditorAfterAction) closeWithCommit()
-                        else commitChanges()
-                    if (OperationResult.Status.SUCCESS == operationResult.status) {
-                        val processVariables: Map<String, Any> = prepareProcessVariables()
-                        val processInstance =
-                            runtimeService.startProcessInstanceByKey(processDefinitionKey, businessKey, processVariables)
-
-                        activeInstanceData = flowableEntitiesConverter.createProcessInstanceData(processInstance)
-                        notifications.create(Notifications.NotificationType.TRAY)
-                            .withCaption(procFormHelper.getMessage("process.notification.started"))
+            return uiComponents.create(Button::class.java).apply {
+                id = "cancelProcessBtn"
+                caption = procFormHelper.getMessage("process.cancelProcessBtn")
+                icon = JmixIcon.STOP.source()
+                setWidthFull()
+                action = BaseAction("cancelProcess")
+                    .withHandler {
+                        dialogs.createOptionDialog() //Dialogs.MessageType.WARNING
+                            .withCaption(procFormHelper.getMessage("cancelProcessBtn.confirmationDialog.caption"))
+                            .withMessage(procFormHelper.getMessage("cancelProcessBtn.confirmationDialog.message"))
+                            .withActions(
+                                DialogAction(DialogAction.Type.OK)
+                                    .withHandler {
+                                        val operationResult: OperationResult =
+                                            if (annotationProcFormContext.closeEditorAfterAction)
+                                                closeWithCommit()
+                                            else commitChanges()
+                                        if (OperationResult.Status.SUCCESS == operationResult.status) {
+                                            if (activeProcInstance != null) {
+                                                runtimeService.deleteProcessInstance(activeProcInstance!!.id, null)
+                                                notifications.create(Notifications.NotificationType.TRAY)
+                                                    .withCaption(procFormHelper.getMessage("process.notification.canceled"))
+                                                    .show()
+                                                activeProcInstance = null
+                                                refreshButtonsState()
+                                            }
+                                        }
+                                    },
+                                DialogAction(DialogAction.Type.CANCEL)
+                            )
                             .show()
-                        refreshButtonsState()
                     }
-                }
-            startProcessAction.addEnabledRule { isStartActionEnabled }
-            startButton.action = startProcessAction
-            return startButton
+                    .apply { addEnabledRule { !isStartActionEnabled } }
+            }
         }
 
     //Dialogs.MessageType.CONFIRMATION
     private val suspendBtn: Button
         get() {
-            val suspendBtn = uiComponents.create(Button::class.java)
-            suspendBtn.id = "suspendProcessBtn"
-            suspendBtn.caption = procFormHelper.getMessage("process.suspendProcessBtn")
-            suspendBtn.icon = JmixIcon.PAUSE.source()
-            suspendBtn.setWidthFull()
-            val suspendProcessAction = BaseAction("suspendProcess")
-                .withHandler {
-                    dialogs.createOptionDialog() //Dialogs.MessageType.CONFIRMATION
-                        .withCaption(procFormHelper.getMessage("suspendProcessBtn.confirmationDialog.caption"))
-                        .withMessage(procFormHelper.getMessage("suspendProcessBtn.confirmationDialog.message"))
-                        .withActions(
-                            DialogAction(DialogAction.Type.OK)
-                                .withHandler {
-                                    val operationResult: OperationResult =
-                                        if (annotationProcFormContext.closeEditorAfterAction) closeWithCommit()
-                                        else commitChanges()
-                                    if (OperationResult.Status.SUCCESS == operationResult.status) {
-                                        runtimeService.suspendProcessInstanceById(activeInstanceData!!.id)
-                                        notifications.create(Notifications.NotificationType.TRAY)
-                                            .withCaption(procFormHelper.getMessage("process.notification.suspended"))
-                                            .show()
-                                        activeInstanceData = null
-                                        refreshButtonsState()
-                                    }
-                                },
-                            DialogAction(DialogAction.Type.CANCEL)
-                        )
-                        .show()
-                }
-            suspendProcessAction.addEnabledRule { isSuspendActionEnabled }
-            suspendBtn.action = suspendProcessAction
-            return suspendBtn
+            return uiComponents.create(Button::class.java).apply {
+                id = "suspendProcessBtn"
+                caption = procFormHelper.getMessage("process.suspendProcessBtn")
+                icon = JmixIcon.PAUSE.source()
+                setWidthFull()
+                action = BaseAction("suspendProcess")
+                    .withHandler {
+                        dialogs.createOptionDialog() //Dialogs.MessageType.CONFIRMATION
+                            .withCaption(procFormHelper.getMessage("suspendProcessBtn.confirmationDialog.caption"))
+                            .withMessage(procFormHelper.getMessage("suspendProcessBtn.confirmationDialog.message"))
+                            .withActions(
+                                DialogAction(DialogAction.Type.OK)
+                                    .withHandler {
+                                        if (activeProcInstance != null) {
+                                            val operationResult: OperationResult =
+                                                if (annotationProcFormContext.closeEditorAfterAction) closeWithCommit()
+                                                else commitChanges()
+                                            if (OperationResult.Status.SUCCESS == operationResult.status) {
+                                                runtimeService.suspendProcessInstanceById(activeProcInstance!!.id)
+                                                notifications.create(Notifications.NotificationType.TRAY)
+                                                    .withCaption(procFormHelper.getMessage("process.notification.suspended"))
+                                                    .show()
+
+                                                refreshButtonsState()
+                                            }
+                                        }
+                                    },
+                                DialogAction(DialogAction.Type.CANCEL)
+                            )
+                            .show()
+                    }.apply { addEnabledRule { isSuspendActionEnabled } }
+            }
+        }
+
+    //Dialogs.MessageType.CONFIRMATION
+    private val activateBtn: Button
+        get() {
+            return uiComponents.create(Button::class.java).apply {
+                id = "activateProcessBtn"
+                caption = procFormHelper.getMessage("process.activateProcessBtn")
+                icon = JmixIcon.PLAY.source()
+                setWidthFull()
+                action = BaseAction("activateProcess")
+                    .withHandler {
+                        if (activeProcInstance != null) {
+                            val operationResult: OperationResult =
+                                if (annotationProcFormContext.closeEditorAfterAction) closeWithCommit()
+                                else commitChanges()
+                            if (OperationResult.Status.SUCCESS == operationResult.status) {
+                                runtimeService.activateProcessInstanceById(activeProcInstance!!.id)
+                                notifications.create(Notifications.NotificationType.TRAY)
+                                    .withCaption(procFormHelper.getMessage("process.notification.activated"))
+                                    .show()
+
+                                refreshButtonsState()
+                            }
+                        }
+                    }
+                    .apply { addEnabledRule { isActivateActionEnabled } }
+            }
         }
 
     private fun refreshButtonsState() {
@@ -251,29 +299,15 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
     }
 
     protected fun createTaskButtons() {
-        if (activeInstanceData != null) {
+        if (task != null) {
             //Current task. If screen was opened from task, take it from options
             //otherwise query by processInstanceId
-            val task : Task = if (processFormContext != null) {
-                taskService.createTaskQuery()
-                    .taskCandidateOrAssigned((currentAuthentication.user as User).username)
-                    .taskId(processFormContext!!.task.id)
-                    .active()
-                    .singleResult()
-            } else {
-                taskService.createTaskQuery()
-                    .processInstanceId(activeInstanceData!!.id)
-                    .taskCandidateOrAssigned((currentAuthentication.user as User).username)
-                    .active()
-                    .singleResult()
-            }
-
             taskButtonsLayout = uiComponents.create(VBoxLayout::class.java).apply {
                 spacing = true
                 setMargin(true, false, false, false)
             }
 
-            val taskFormData = processFormDataExtractor.getTaskFormData(task.id)
+            val taskFormData = processFormDataExtractor.getTaskFormData(task!!.id)
             val outcomes = taskFormData?.outcomes!!
 
             if (outcomes.isNotEmpty()) {
@@ -283,7 +317,7 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
                         icon = it.icon
                         caption = procFormHelper.getMessage(it.caption)
                         id = it.id
-                        action = createTaskAction(task, taskFormData, it)
+                        action = createTaskAction(task!!, taskFormData, it)
                     }.let { taskButtonsLayout.add(it) }
                 }
             } else {
@@ -292,12 +326,11 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
                     icon = JmixIcon.STEP_FORWARD.source()
                     caption = "Complete"
                     id = "completeTaskBtn"
-                    action = createCompleteTaskAction(task)
+                    action = createCompleteTaskAction(task!!)
                 }.let { taskButtonsLayout.add(it) }
             }
 
             buttonsContainer.add(taskButtonsLayout)
-
         }
     }
 
@@ -407,9 +440,11 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
         }
 
     protected val isStartActionEnabled: Boolean
-        get() = activeInstanceData == null
+        get() = activeProcInstance == null
     protected val isSuspendActionEnabled: Boolean
-        get() = activeInstanceData != null
+        get() = activeProcInstance != null && !activeProcInstance!!.isSuspended
+    protected val isActivateActionEnabled: Boolean
+        get() = activeProcInstance != null && activeProcInstance!!.isSuspended
 
     fun setBeforeProcessStartHandler(beforeProcessStartHandler: Consumer<StandardEditor<T>>) {
         this.beforeProcessStartHandler = beforeProcessStartHandler
