@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:jmix="http://jmix.io/schema/bpm/bpmn" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.flowable.org/processdef" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL http://www.omg.org/spec/BPMN/2.0/20100501/BPMN20.xsd">
+  <process id="test" name="Test" isExecutable="true">
+    <extensionElements>
+      <jmix:conditionDetails conditionSource="userTaskOutcome" />
+    </extensionElements>
+    <startEvent id="startEvent1">
+      <outgoing>Flow_1dtl6nb</outgoing>
+    </startEvent>
+    <endEvent id="Event_15c564j">
+      <extensionElements>
+        <jmix:conditionDetails conditionSource="userTaskOutcome" />
+      </extensionElements>
+      <incoming>Flow_0ov14td</incoming>
+    </endEvent>
+    <userTask id="Activity_00da7fl" name="TestTask">
+      <extensionElements>
+        <jmix:conditionDetails conditionSource="userTaskOutcome" />
+        <jmix:formData type="custom" screenId="aa">
+          <jmix:formOutcomes>
+            <jmix:formOutcome id="approve" caption="Approve" />
+            <jmix:formOutcome id="reject" caption="Reject" />
+          </jmix:formOutcomes>
+        </jmix:formData>
+      </extensionElements>
+      <incoming>Flow_1dtl6nb</incoming>
+      <outgoing>Flow_0t0vy2b</outgoing>
+    </userTask>
+    <sequenceFlow id="Flow_1dtl6nb" sourceRef="startEvent1" targetRef="Activity_00da7fl" />
+    <sequenceFlow id="Flow_0t0vy2b" sourceRef="Activity_00da7fl" targetRef="Gateway_0uanrlw">
+      <extensionElements>
+        <jmix:conditionDetails conditionSource="userTaskOutcome" userTaskId="Activity_00da7fl" userTaskOutcome="" />
+      </extensionElements>
+    </sequenceFlow>
+    <exclusiveGateway id="Gateway_0uanrlw">
+      <incoming>Flow_0t0vy2b</incoming>
+      <outgoing>Flow_0ov14td</outgoing>
+    </exclusiveGateway>
+    <sequenceFlow id="Flow_0ov14td" sourceRef="Gateway_0uanrlw" targetRef="Event_15c564j">
+      <extensionElements>
+        <jmix:conditionDetails conditionSource="userTaskOutcome" userTaskId="Activity_00da7fl" userTaskOutcome="" />
+      </extensionElements>
+      <conditionExpression xsi:type="tFormalExpression"></conditionExpression>
+    </sequenceFlow>
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_process">
+    <bpmndi:BPMNPlane id="BPMNPlane_process" bpmnElement="test">
+      <bpmndi:BPMNEdge id="Flow_0t0vy2b_di" bpmnElement="Flow_0t0vy2b">
+        <omgdi:waypoint x="340" y="165" />
+        <omgdi:waypoint x="385" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1dtl6nb_di" bpmnElement="Flow_1dtl6nb">
+        <omgdi:waypoint x="180" y="165" />
+        <omgdi:waypoint x="240" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ov14td_di" bpmnElement="Flow_0ov14td">
+        <omgdi:waypoint x="435" y="165" />
+        <omgdi:waypoint x="502" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_startEvent1" bpmnElement="startEvent1">
+        <omgdc:Bounds x="150" y="150" width="30" height="30" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_15c564j_di" bpmnElement="Event_15c564j">
+        <omgdc:Bounds x="502" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1plaiyb_di" bpmnElement="Activity_00da7fl">
+        <omgdc:Bounds x="240" y="125" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0uanrlw_di" bpmnElement="Gateway_0uanrlw" isMarkerVisible="true">
+        <omgdc:Bounds x="385" y="140" width="50" height="50" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

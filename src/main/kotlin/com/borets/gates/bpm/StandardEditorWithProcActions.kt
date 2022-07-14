@@ -153,7 +153,7 @@ abstract class StandardEditorWithProcActions<T> : StandardEditor<T>() {
             return uiComponents.create(Button::class.java).apply {
                 id = "startProcessBtn"
                 caption = procFormHelper.getMessage("process.startProcessBtn")
-                icon = JmixIcon.PLAY.source()
+                icon = JmixIcon.STEP_FORWARD.source()
                 setWidthFull()
                 action = BaseAction("startProcess")
                     .withHandler {

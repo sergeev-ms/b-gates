@@ -1,20 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:jmix="http://jmix.io/schema/bpm/bpmn" xmlns:flowable="http://flowable.org/bpmn" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.flowable.org/processdef">
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:jmix="http://jmix.io/schema/bpm/bpmn" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:flowable="http://flowable.org/bpmn" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.flowable.org/processdef" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL http://www.omg.org/spec/BPMN/2.0/20100501/BPMN20.xsd">
   <process id="pcr-review" name="Pcr-review" isExecutable="true">
     <extensionElements>
       <jmix:conditionDetails conditionSource="userTaskOutcome" />
     </extensionElements>
     <startEvent id="startEvent1">
+      <extensionElements>
+        <jmix:processVariables>
+          <jmix:processVariable name="pcr" type="entity">
+            <jmix:processVariableProperty name="entityName" value="gates_ProductChangeRequest" />
+          </jmix:processVariable>
+        </jmix:processVariables>
+        <jmix:formData type="no-form" />
+      </extensionElements>
       <outgoing>Flow_06fh08m</outgoing>
     </startEvent>
-    <endEvent id="Event_1nf4aoi">
+    <endEvent id="Event_1nf4aoi" name="">
       <extensionElements>
         <jmix:conditionDetails conditionSource="userTaskOutcome" />
       </extensionElements>
-      <incoming>Flow_1vrdoo0</incoming>
+      <incoming>Flow_0vdqebv</incoming>
     </endEvent>
     <sequenceFlow id="Flow_06fh08m" sourceRef="startEvent1" targetRef="Activity_0ds0icy" />
-    <userTask id="Activity_0ds0icy" name="Chief Engineer" flowable:assignee="sergeev_ms" jmix:assigneeSource="expression" jmix:assigneeValue="sergeev_ms">
+    <userTask id="Activity_0ds0icy" name="PCR Review" flowable:assignee="sergeev_ms" jmix:assigneeSource="expression" jmix:assigneeValue="sergeev_ms">
+      <documentation />
       <extensionElements>
         <jmix:formData type="custom" screenId="gates_ProductChangeRequest.edit">
           <jmix:formOutcomes>
@@ -25,55 +34,120 @@
         <jmix:conditionDetails conditionSource="userTaskOutcome" />
       </extensionElements>
       <incoming>Flow_06fh08m</incoming>
-      <outgoing>Flow_1d7jh2d</outgoing>
-      <outgoing>Flow_1vrdoo0</outgoing>
+      <outgoing>Flow_0w2l83x</outgoing>
     </userTask>
     <endEvent id="Event_0kw010n">
       <extensionElements>
         <jmix:conditionDetails conditionSource="userTaskOutcome" />
       </extensionElements>
-      <incoming>Flow_1d7jh2d</incoming>
+      <incoming>Flow_1gkj1sc</incoming>
     </endEvent>
-    <sequenceFlow id="Flow_1d7jh2d" sourceRef="Activity_0ds0icy" targetRef="Event_0kw010n">
+    <userTask id="Activity_0k54apu" name="PCR Classify" flowable:assignee="sergeev_ms" jmix:assigneeSource="expression" jmix:assigneeValue="sergeev_ms">
+      <extensionElements>
+        <jmix:formData type="custom" screenId="gates_ProductChangeRequest.edit">
+          <jmix:formOutcomes>
+            <jmix:formOutcome id="I1" caption="I-1" />
+            <jmix:formOutcome id="R1" caption="R-1" />
+          </jmix:formOutcomes>
+        </jmix:formData>
+        <jmix:conditionDetails conditionSource="userTaskOutcome" />
+      </extensionElements>
+      <incoming>Flow_1eweicr</incoming>
+      <outgoing>Flow_0vdqebv</outgoing>
+    </userTask>
+    <sequenceFlow id="Flow_0vdqebv" sourceRef="Activity_0k54apu" targetRef="Event_1nf4aoi">
+      <extensionElements />
+    </sequenceFlow>
+    <serviceTask id="Activity_01lalqp" name="set pcr state = approve" flowable:type="jmix-modify-entity">
+      <extensionElements>
+        <flowable:field name="entityName">
+          <flowable:string>gates_ProductChangeRequest</flowable:string>
+        </flowable:field>
+        <flowable:field name="processVariable">
+          <flowable:string>pcr</flowable:string>
+        </flowable:field>
+        <flowable:field name="entityAttributes">
+          <flowable:string>[{"name":"description","valueType":"directValue","value":"approved"}]</flowable:string>
+        </flowable:field>
+      </extensionElements>
+      <incoming>Flow_0q1z9pd</incoming>
+      <outgoing>Flow_1eweicr</outgoing>
+    </serviceTask>
+    <sequenceFlow id="Flow_1eweicr" sourceRef="Activity_01lalqp" targetRef="Activity_0k54apu" />
+    <exclusiveGateway id="Gateway_1e8x28c">
+      <extensionElements>
+        <jmix:conditionDetails conditionSource="userTaskOutcome" />
+      </extensionElements>
+      <incoming>Flow_0w2l83x</incoming>
+      <outgoing>Flow_0q1z9pd</outgoing>
+      <outgoing>Flow_1gkj1sc</outgoing>
+    </exclusiveGateway>
+    <sequenceFlow id="Flow_0q1z9pd" name="Approve" sourceRef="Gateway_1e8x28c" targetRef="Activity_01lalqp">
       <extensionElements>
         <jmix:conditionDetails conditionSource="userTaskOutcome" userTaskId="Activity_0ds0icy" userTaskOutcome="approve" />
       </extensionElements>
-      <conditionExpression xsi:type="tFormalExpression"></conditionExpression>
+      <conditionExpression xsi:type="tFormalExpression" />
     </sequenceFlow>
-    <sequenceFlow id="Flow_1vrdoo0" sourceRef="Activity_0ds0icy" targetRef="Event_1nf4aoi">
+    <sequenceFlow id="Flow_0w2l83x" sourceRef="Activity_0ds0icy" targetRef="Gateway_1e8x28c" />
+    <sequenceFlow id="Flow_1gkj1sc" name="Adjust" sourceRef="Gateway_1e8x28c" targetRef="Event_0kw010n">
       <extensionElements>
-        <jmix:conditionDetails conditionSource="userTaskOutcome" userTaskId="Activity_0ds0icy" userTaskOutcome="outcome" />
+        <jmix:conditionDetails conditionSource="userTaskOutcome" userTaskId="Activity_0ds0icy" userTaskOutcome="adjust" />
       </extensionElements>
-      <conditionExpression xsi:type="tFormalExpression"></conditionExpression>
+      <conditionExpression xsi:type="tFormalExpression" />
     </sequenceFlow>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_process">
     <bpmndi:BPMNPlane id="BPMNPlane_process" bpmnElement="pcr-review">
-      <bpmndi:BPMNEdge id="Flow_1d7jh2d_di" bpmnElement="Flow_1d7jh2d">
-        <omgdi:waypoint x="310" y="205" />
-        <omgdi:waypoint x="310" y="372" />
+      <bpmndi:BPMNEdge id="Flow_1gkj1sc_di" bpmnElement="Flow_1gkj1sc">
+        <omgdi:waypoint x="450" y="190" />
+        <omgdi:waypoint x="450" y="372" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="464" y="273" width="31" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0w2l83x_di" bpmnElement="Flow_0w2l83x">
+        <omgdi:waypoint x="360" y="165" />
+        <omgdi:waypoint x="425" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0q1z9pd_di" bpmnElement="Flow_0q1z9pd">
+        <omgdi:waypoint x="475" y="165" />
+        <omgdi:waypoint x="560" y="165" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="498" y="147" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1eweicr_di" bpmnElement="Flow_1eweicr">
+        <omgdi:waypoint x="660" y="165" />
+        <omgdi:waypoint x="710" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0vdqebv_di" bpmnElement="Flow_0vdqebv">
+        <omgdi:waypoint x="810" y="165" />
+        <omgdi:waypoint x="862" y="165" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_06fh08m_di" bpmnElement="Flow_06fh08m">
         <omgdi:waypoint x="180" y="165" />
         <omgdi:waypoint x="260" y="165" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1vrdoo0_di" bpmnElement="Flow_1vrdoo0">
-        <omgdi:waypoint x="360" y="165" />
-        <omgdi:waypoint x="551" y="165" />
-        <omgdi:waypoint x="551" y="120" />
-        <omgdi:waypoint x="742" y="120" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="BPMNShape_startEvent1" bpmnElement="startEvent1">
         <omgdc:Bounds x="150" y="150" width="30" height="30" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1nf4aoi_di" bpmnElement="Event_1nf4aoi">
-        <omgdc:Bounds x="742" y="102" width="36" height="36" />
+        <omgdc:Bounds x="862" y="147" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0q40lg1_di" bpmnElement="Activity_0ds0icy">
         <omgdc:Bounds x="260" y="125" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0kw010n_di" bpmnElement="Event_0kw010n">
-        <omgdc:Bounds x="292" y="372" width="36" height="36" />
+        <omgdc:Bounds x="432" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0k54apu_di" bpmnElement="Activity_0k54apu">
+        <omgdc:Bounds x="710" y="125" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0kk7rnq_di" bpmnElement="Activity_01lalqp">
+        <omgdc:Bounds x="560" y="125" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1e8x28c_di" bpmnElement="Gateway_1e8x28c" isMarkerVisible="true">
+        <omgdc:Bounds x="425" y="140" width="50" height="50" />
       </bpmndi:BPMNShape>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
