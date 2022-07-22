@@ -1,4 +1,4 @@
-import com.bmuschko.gradle.docker.tasks.image.*
+import com.bmuschko.gradle.docker.tasks.image.Dockerfile
 
 plugins {
     id 'io.jmix' version '1.3.0'
@@ -58,11 +58,18 @@ dependencies {
     implementation 'io.jmix.translations:jmix-translations-ru'
 }
 
-bootRun {
-    if (System.getProperty('jvmArgs')) {
-        jvmArgs = (System.getProperty('jvmArgs').split("\\s+") as List)
+//for development only
+bootRun.doFirst {
+    copy {
+        from file("$rootDir/etc/keystore")
+        into "C:/Temp/"
     }
 }
+bootRun {
+    jvmArgs = ["-Djavax.net.ssl.trustStore=C:/Temp/borets-root.p12", "-Djavax.net.ssl.trustStorePassword=XGN3s&qHa38J"]
+}
+
+
 
 test {
     useJUnitPlatform()
